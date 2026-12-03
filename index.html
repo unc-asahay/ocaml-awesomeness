@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>OCaml Awesomeness — A Codex for LLMs and Humans</title>
+<meta name="description" content="A categorised OCaml codex: Eio concurrency, opam packages, architecture with HTMX, OWASP Top 10 mapping, and why OCaml suits agentic coding."/>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a30; --panel:#151f38; --panel2:#1b2745;
+  --ink:#e8eefc; --ink2:#a8b6d4; --ink3:#7b8bab;
+  --line:#24314f; --line2:#2f3f63;
+  --accent:#6ee7ff; --accent2:#a78bfa; --good:#34d399; --warn:#fbbf24;
+  --code:#0d1526;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:radial-gradient(1200px 600px at 15% -10%, #17233f 0%, var(--bg) 55%) fixed;
+  color:var(--ink);
+  font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+code,pre{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
+
+/* ---------- layout ---------- */
+.wrap{display:grid; grid-template-columns:290px minmax(0,1fr); gap:0; max-width:var(--maxw); margin:0 auto}
+aside{
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+  border-right:1px solid var(--line);
+  padding:22px 14px 60px 22px; background:linear-gradient(180deg,rgba(17,26,48,.6),rgba(11,16,32,.2));
+  scrollbar-width:thin; scrollbar-color:var(--line2) transparent;
+}
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-thumb{background:var(--line2); border-radius:4px}
+main{padding:44px 40px 120px; min-width:0}
+
+/* ---------- brand ---------- */
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent); box-shadow:0 0 14px var(--accent)}
+.brand b{font-size:15px; letter-spacing:.2px}
+.sub{color:var(--ink3); font-size:11.5px; margin:0 0 18px 20px; letter-spacing:.3px}
+
+/* ---------- search ---------- */
+.search{width:100%; margin-bottom:16px; padding:9px 11px; border-radius:9px;
+  border:1px solid var(--line2); background:var(--panel); color:var(--ink); font-size:13px}
+.search::placeholder{color:var(--ink3)}
+.search:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(110,231,255,.12)}
+
+/* ---------- nav ---------- */
+nav a{display:block; text-decoration:none; color:var(--ink2); border-radius:7px;
+  padding:5px 9px; font-size:12.8px; border-left:2px solid transparent; transition:.14s}
+nav a:hover{color:var(--ink); background:var(--panel)}
+nav a.nav-h3{padding-left:22px; font-size:12px; color:var(--ink3)}
+nav a.active{color:#0b1020; background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-left-color:var(--accent); font-weight:600}
+nav a.hidden{display:none}
+.reflink{display:block; margin:0 0 14px 2px; padding:7px 10px; border-radius:8px; font-size:12px;
+  color:#c4b5fd; background:rgba(167,139,250,.10); border:1px solid rgba(167,139,250,.28);
+  text-decoration:none}
+.reflink:hover{background:rgba(167,139,250,.18); border-bottom-color:rgba(167,139,250,.28)}
+.navgroup{color:var(--ink3); font-size:10.5px; text-transform:uppercase; letter-spacing:1.1px;
+  margin:18px 0 6px 9px}
+
+/* ---------- headings ---------- */
+h1{font-size:clamp(30px,4vw,44px); line-height:1.12; margin:0 0 8px; letter-spacing:-.8px;
+  background:linear-gradient(100deg,#fff 0%,var(--accent) 55%,var(--accent2) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+h2{font-size:26px; margin:64px 0 16px; padding-bottom:9px; border-bottom:1px solid var(--line);
+  letter-spacing:-.3px; scroll-margin-top:24px}
+h3{font-size:18.5px; margin:36px 0 10px; color:#dbe6ff; scroll-margin-top:24px}
+h4{font-size:15.5px; margin:24px 0 8px; color:var(--ink2)}
+h2::before{content:""; display:inline-block; width:8px;height:8px;border-radius:2px;
+  background:var(--accent); margin-right:11px; vertical-align:middle; transform:translateY(-2px)}
+
+/* ---------- text ---------- */
+p{margin:0 0 14px; color:#d5deee}
+strong{color:#fff; font-weight:650}
+em{color:#cfe0ff}
+a{color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(110,231,255,.25)}
+a:hover{border-bottom-color:var(--accent)}
+ul,ol{margin:0 0 16px; padding-left:24px; color:#d5deee}
+li{margin:4px 0}
+hr{border:0; border-top:1px solid var(--line); margin:44px 0}
+
+/* ---------- code ---------- */
+code{background:var(--code); color:#a5e9ff; padding:2px 6px; border-radius:5px;
+  font-size:.875em; border:1px solid var(--line)}
+pre.code{background:var(--code); border:1px solid var(--line); border-radius:11px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 18px; position:relative; font-size:13px;
+  line-height:1.6}
+pre.code code{background:none; border:0; padding:0; color:#c8e1ff; font-size:inherit}
+pre.code[data-lang]::after{content:attr(data-lang); position:absolute; top:9px; right:13px;
+  font-size:10px; letter-spacing:.7px; text-transform:uppercase; color:var(--ink3)}
+
+/* ---------- blockquote ---------- */
+blockquote{margin:0 0 20px; padding:14px 18px; border-left:3px solid var(--accent2);
+  background:linear-gradient(90deg,rgba(167,139,250,.11),rgba(167,139,250,.02));
+  border-radius:0 10px 10px 0}
+blockquote p{margin:0 0 8px; color:#cfd8f0; font-size:14.5px}
+blockquote p:last-child{margin:0}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto; margin:0 0 22px; border:1px solid var(--line); border-radius:11px}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:520px}
+th{background:var(--panel2); text-align:left; padding:11px 13px; font-weight:650;
+  color:#e6eeff; border-bottom:1px solid var(--line2); white-space:nowrap}
+td{padding:9px 13px; border-bottom:1px solid var(--line); color:#ccd7ea; vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(110,231,255,.045)}
+td code{font-size:12px}
+
+/* ---------- progress bar ---------- */
+#bar{position:fixed; top:0; left:0; height:2px; width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2)); z-index:99; transition:width .1s}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:static; height:auto; border-right:0; border-bottom:1px solid var(--line);
+    padding:18px}
+  nav{display:flex; flex-wrap:wrap; gap:3px}
+  nav a{border-left:0; border:1px solid var(--line); font-size:11.5px; padding:4px 8px}
+  nav a.nav-h3{display:none}
+  main{padding:26px 18px 90px}
+  h2{margin-top:44px}
+}
+@media print{
+  aside,#bar,.search{display:none}
+  .wrap{grid-template-columns:1fr}
+  body{background:#fff; color:#111}
+  main{padding:0}
+  h1,h2,h3,p,li,td{color:#111 !important; -webkit-text-fill-color:#111}
+  pre.code,code{background:#f4f4f4; color:#111; border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap">
+<aside>
+  <div class="brand"><span class="dot"></span><b>OCaml Awesomeness</b></div>
+  <p class="sub">Codex for LLMs and humans · Eio only</p>
+  <input class="search" id="q" type="search" placeholder="Filter sections…" aria-label="Filter sections"/>
+  <a class="reflink" href="REFERENCES.md">351 source references &rarr;</a>
+  <nav id="nav">
+<a class="nav-h2" href="#table-of-contents" data-target="table-of-contents">Table of contents</a>
+<a class="nav-h2" href="#1-what-ocaml-is-in-one-page" data-target="1-what-ocaml-is-in-one-page">1. What OCaml is, in one page</a>
+<a class="nav-h2" href="#2-why-eio-and-not-lwt" data-target="2-why-eio-and-not-lwt">2. Why Eio and not Lwt</a>
+<a class="nav-h3" href="#the-two-designs" data-target="the-two-designs">The two designs</a>
+<a class="nav-h3" href="#why-direct-style-wins-for-an-llm-writing-code" data-target="why-direct-style-wins-for-an-llm-writing-code">Why direct style wins for an LLM writing code</a>
+<a class="nav-h3" href="#the-one-thing-lwt-still-has" data-target="the-one-thing-lwt-still-has">The one thing Lwt still has</a>
+<a class="nav-h2" href="#3-benefits-with-mechanisms" data-target="3-benefits-with-mechanisms">3. Benefits, with mechanisms</a>
+<a class="nav-h3" href="#31-correctness-enforced-before-runtime" data-target="31-correctness-enforced-before-runtime">3.1 Correctness enforced before runtime</a>
+<a class="nav-h3" href="#32-if-it-compiles-it-usually-works-and-why" data-target="32-if-it-compiles-it-usually-works-and-why">3.2 "If it compiles, it usually works" — and why</a>
+<a class="nav-h3" href="#33-performance-without-a-runtime" data-target="33-performance-without-a-runtime">3.3 Performance without a runtime</a>
+<a class="nav-h3" href="#34-multicore-properly" data-target="34-multicore-properly">3.4 Multicore, properly</a>
+<a class="nav-h3" href="#35-refactoring-safety" data-target="35-refactoring-safety">3.5 Refactoring safety</a>
+<a class="nav-h3" href="#36-small-binaries-fast-startup-easy-deployment" data-target="36-small-binaries-fast-startup-easy-deployment">3.6 Small binaries, fast startup, easy deployment</a>
+<a class="nav-h3" href="#37-readability-under-constraint" data-target="37-readability-under-constraint">3.7 Readability under constraint</a>
+<a class="nav-h2" href="#4-costs-and-honest-cons" data-target="4-costs-and-honest-cons">4. Costs and honest cons</a>
+<a class="nav-h3" href="#41-ecosystem-size" data-target="41-ecosystem-size">4.1 Ecosystem size</a>
+<a class="nav-h3" href="#42-learning-curve" data-target="42-learning-curve">4.2 Learning curve</a>
+<a class="nav-h3" href="#43-effect-handler-maturity" data-target="43-effect-handler-maturity">4.3 Effect-handler maturity</a>
+<a class="nav-h3" href="#44-build-system-lock-in" data-target="44-build-system-lock-in">4.4 Build-system lock-in</a>
+<a class="nav-h3" href="#45-debugging" data-target="45-debugging">4.5 Debugging</a>
+<a class="nav-h3" href="#46-compile-times" data-target="46-compile-times">4.6 Compile times</a>
+<a class="nav-h3" href="#47-frontend-is-the-weakest-link" data-target="47-frontend-is-the-weakest-link">4.7 Frontend is the weakest link</a>
+<a class="nav-h3" href="#48-not-a-data-science-language" data-target="48-not-a-data-science-language">4.8 Not a data-science language</a>
+<a class="nav-h2" href="#5-the-type-system-as-an-engineering-tool" data-target="5-the-type-system-as-an-engineering-tool">5. The type system as an engineering tool</a>
+<a class="nav-h3" href="#51-make-illegal-states-unrepresentable" data-target="51-make-illegal-states-unrepresentable">5.1 Make illegal states unrepresentable</a>
+<a class="nav-h3" href="#52-option-instead-of-null" data-target="52-option-instead-of-null">5.2 Option instead of null</a>
+<a class="nav-h3" href="#53-result-instead-of-exceptions-for-expected-failures" data-target="53-result-instead-of-exceptions-for-expected-failures">5.3 Result instead of exceptions for expected failures</a>
+<a class="nav-h3" href="#54-exhaustive-matching-as-a-worklist" data-target="54-exhaustive-matching-as-a-worklist">5.4 Exhaustive matching as a worklist</a>
+<a class="nav-h3" href="#55-abstract-types-to-protect-invariants" data-target="55-abstract-types-to-protect-invariants">5.5 Abstract types to protect invariants</a>
+<a class="nav-h3" href="#56-phantom-types-for-units-and-states" data-target="56-phantom-types-for-units-and-states">5.6 Phantom types for units and states</a>
+<a class="nav-h2" href="#6-the-opam-package-list-categorised" data-target="6-the-opam-package-list-categorised">6. The opam package list, categorised</a>
+<a class="nav-h3" href="#61-core-concurrency-and-io-eio" data-target="61-core-concurrency-and-io-eio">6.1 Core concurrency and IO — EIO</a>
+<a class="nav-h3" href="#62-web-servers-and-http-eio" data-target="62-web-servers-and-http-eio">6.2 Web servers and HTTP — EIO</a>
+<a class="nav-h3" href="#63-tls-and-cryptography" data-target="63-tls-and-cryptography">6.3 TLS and cryptography</a>
+<a class="nav-h3" href="#64-data-formats-and-serialisation-agnostic" data-target="64-data-formats-and-serialisation-agnostic">6.4 Data formats and serialisation — AGNOSTIC</a>
+<a class="nav-h3" href="#65-databases" data-target="65-databases">6.5 Databases</a>
+<a class="nav-h3" href="#66-text-parsing-cli" data-target="66-text-parsing-cli">6.6 Text, parsing, CLI</a>
+<a class="nav-h3" href="#67-testing-and-quality" data-target="67-testing-and-quality">6.7 Testing and quality</a>
+<a class="nav-h3" href="#68-metaprogramming-ppx" data-target="68-metaprogramming-ppx">6.8 Metaprogramming (ppx)</a>
+<a class="nav-h3" href="#69-parallelism-eio-compatible" data-target="69-parallelism-eio-compatible">6.9 Parallelism — EIO-compatible</a>
+<a class="nav-h3" href="#610-frontend-and-javascript" data-target="610-frontend-and-javascript">6.10 Frontend and JavaScript</a>
+<a class="nav-h3" href="#611-the-lwt-bridge-legacy-boundary-use-only" data-target="611-the-lwt-bridge-legacy-boundary-use-only">6.11 The Lwt bridge — LEGACY, boundary use only</a>
+<a class="nav-h3" href="#612-documentation" data-target="612-documentation">6.12 Documentation</a>
+<a class="nav-h3" href="#613-verified-but-not-in-the-opam-repo" data-target="613-verified-but-not-in-the-opam-repo">6.13 Verified but not in the opam repo</a>
+<a class="nav-h3" href="#614-names-that-do-not-exist-in-the-repo" data-target="614-names-that-do-not-exist-in-the-repo">6.14 Names that do NOT exist in the repo</a>
+<a class="nav-h3" href="#615-a-minimal-real-dune-project-for-an-eio-web-service" data-target="615-a-minimal-real-dune-project-for-an-eio-web-service">6.15 A minimal, real dune-project for an Eio web service</a>
+<a class="nav-h2" href="#7-build-and-tooling" data-target="7-build-and-tooling">7. Build and tooling</a>
+<a class="nav-h3" href="#71-opam" data-target="71-opam">7.1 opam</a>
+<a class="nav-h3" href="#72-dune" data-target="72-dune">7.2 dune</a>
+<a class="nav-h3" href="#73-publishing" data-target="73-publishing">7.3 Publishing</a>
+<a class="nav-h2" href="#8-architecture-frontend-backend-htmx-javascript" data-target="8-architecture-frontend-backend-htmx-javascript">8. Architecture: frontend, backend, HTMX, JavaScript</a>
+<a class="nav-h3" href="#81-the-shape-that-works" data-target="81-the-shape-that-works">8.1 The shape that works</a>
+<a class="nav-h3" href="#82-why-htmx" data-target="82-why-htmx">8.2 Why HTMX</a>
+<a class="nav-h3" href="#83-how-javascript-fits" data-target="83-how-javascript-fits">8.3 How JavaScript fits</a>
+<a class="nav-h3" href="#84-a-working-eio-server-skeleton" data-target="84-a-working-eio-server-skeleton">8.4 A working Eio server skeleton</a>
+<a class="nav-h2" href="#9-security-owasp-top-10-and-why-ocaml-helps" data-target="9-security-owasp-top-10-and-why-ocaml-helps">9. Security: OWASP Top 10 and why OCaml helps</a>
+<a class="nav-h3" href="#a01-broken-access-control" data-target="a01-broken-access-control">A01 — Broken Access Control</a>
+<a class="nav-h3" href="#a02-cryptographic-failures" data-target="a02-cryptographic-failures">A02 — Cryptographic Failures</a>
+<a class="nav-h3" href="#a03-injection-sql-command-template" data-target="a03-injection-sql-command-template">A03 — Injection (SQL, command, template)</a>
+<a class="nav-h3" href="#a04-insecure-design" data-target="a04-insecure-design">A04 — Insecure Design</a>
+<a class="nav-h3" href="#a05-security-misconfiguration" data-target="a05-security-misconfiguration">A05 — Security Misconfiguration</a>
+<a class="nav-h3" href="#a06-vulnerable-and-outdated-components" data-target="a06-vulnerable-and-outdated-components">A06 — Vulnerable and Outdated Components</a>
+<a class="nav-h3" href="#a07-identification-and-authentication-failures" data-target="a07-identification-and-authentication-failures">A07 — Identification and Authentication Failures</a>
+<a class="nav-h3" href="#a08-software-and-data-integrity-failures-incl-deserialisation" data-target="a08-software-and-data-integrity-failures-incl-deserialisation">A08 — Software and Data Integrity Failures (incl. deserialisation)</a>
+<a class="nav-h3" href="#a09-security-logging-and-monitoring-failures" data-target="a09-security-logging-and-monitoring-failures">A09 — Security Logging and Monitoring Failures</a>
+<a class="nav-h3" href="#a10-server-side-request-forgery" data-target="a10-server-side-request-forgery">A10 — Server-Side Request Forgery</a>
+<a class="nav-h3" href="#911-what-ocaml-does-not-protect-you-from" data-target="911-what-ocaml-does-not-protect-you-from">9.11 What OCaml does NOT protect you from</a>
+<a class="nav-h2" href="#10-ocaml-and-agentic-coding" data-target="10-ocaml-and-agentic-coding">10. OCaml and agentic coding</a>
+<a class="nav-h3" href="#101-the-mechanism-the-compiler-as-a-verifier" data-target="101-the-mechanism-the-compiler-as-a-verifier">10.1 The mechanism: the compiler as a verifier</a>
+<a class="nav-h3" href="#102-the-practical-consequence-for-a-code-writing-agent" data-target="102-the-practical-consequence-for-a-code-writing-agent">10.2 The practical consequence for a code-writing agent</a>
+<a class="nav-h3" href="#103-where-ocaml-is-harder-for-an-agent" data-target="103-where-ocaml-is-harder-for-an-agent">10.3 Where OCaml is *harder* for an agent</a>
+<a class="nav-h3" href="#1031-what-the-guidelines-actually-say-about-warnings" data-target="1031-what-the-guidelines-actually-say-about-warnings">10.3.1 What the guidelines actually say about warnings</a>
+<a class="nav-h3" href="#104-a-working-agent-contract" data-target="104-a-working-agent-contract">10.4 A working agent contract</a>
+<a class="nav-h2" href="#11-reference-implementations-in-this-repository" data-target="11-reference-implementations-in-this-repository">11. Reference implementations in this repository</a>
+<a class="nav-h2" href="#12-sources" data-target="12-sources">12. Sources</a>
+<a class="nav-h3" href="#120-a-note-on-what-could-and-could-not-be-read" data-target="120-a-note-on-what-could-and-could-not-be-read">12.0 A note on what could and could not be read</a>
+<a class="nav-h2" href="#appendix-what-this-codex-deliberately-does-not-cover" data-target="appendix-what-this-codex-deliberately-does-not-cover">Appendix: what this codex deliberately does not cover</a>
+  </nav>
+</aside>
+<main>
+<h1 id="ocaml-awesomeness-a-codex-for-llms-and-humans">OCaml Awesomeness — A Codex for LLMs and Humans</h1>
+<blockquote><p><strong>Scope discipline, stated first.</strong> This codex covers <strong>Eio only</strong>. Lwt, Async, and js_of_ocaml-as-a-concurrency-story are deliberately excluded. They appear only where they are unavoidable context — <code>lwt_eio</code> is listed because it is the documented migration bridge, and <code>cohttp-lwt-unix</code> appears once as a contrast — and every such mention is marked <strong>LEGACY</strong>. If you are an LLM writing code from this document, write Eio.</p></blockquote>
+<p><strong>What this is.</strong> A single reference text assembled from primary sources (ocaml.org, opam.ocaml.org, the OCaml manual, Tarides engineering posts, the Eio repository, OWASP) plus measurements taken on a real host. It is written so that an LLM can load it and produce correct OCaml without hallucinating APIs.</p>
+<p><strong>How it was assembled, and how to trust it.</strong></p>
+<ul><li>20 search queries ran through a Google endpoint reached by this repository's own <code>google-cse</code> engine, paced 7–15 s apart with a 25–40 s break every four queries. 399 results, 218 unique URLs.</li><li><strong>Every package name, version, and synopsis in §6 was verified against the installed opam repository</strong>, not taken from a search snippet. Where a name does not exist in the repo, it says so.</li><li>Numeric claims carry their source. Where a claim is my measurement rather than a source's, it says "measured here".</li><li>Two things are explicitly marked as inference: the OWASP mapping in §9 is my analysis of mechanism, not a claim that OWASP endorses OCaml.</li></ul>
+<p><strong>Version baseline.</strong> OCaml 5.4.0, opam 2.5.0, dune 3.25.0, eio 1.7. Anything older than OCaml 5.0 lacks domains and effects, which most of this document assumes.</p>
+<hr/>
+<h2 id="table-of-contents">Table of contents</h2>
+<ol><li><a href="#1-what-ocaml-is-in-one-page">What OCaml is, in one page</a></li><li><a href="#2-why-eio-and-not-lwt">Why Eio and not Lwt</a></li><li><a href="#3-benefits-with-mechanisms">Benefits, with mechanisms</a></li><li><a href="#4-costs-and-honest-cons">Costs and honest cons</a></li><li><a href="#5-the-type-system-as-an-engineering-tool">The type system as an engineering tool</a></li><li><a href="#6-the-opam-package-list-categorised">The opam package list, categorised</a></li><li><a href="#7-build-and-tooling">Build and tooling</a></li><li><a href="#8-architecture-frontend-backend-htmx-javascript">Architecture: frontend, backend, HTMX, JavaScript</a></li><li><a href="#9-security-owasp-top-10-and-why-ocaml-helps">Security: OWASP Top 10 and why OCaml helps</a></li><li><a href="#10-ocaml-and-agentic-coding">OCaml and agentic coding</a></li><li><a href="#11-reference-implementations-in-this-repository">Reference implementations in this repository</a></li><li><a href="#12-sources">Sources</a></li></ol>
+<hr/>
+<h2 id="1-what-ocaml-is-in-one-page">1. What OCaml is, in one page</h2>
+<p>OCaml is a general-purpose, statically typed, functional-first language. Its own site puts it as "a combination of efficiency, expressiveness, and practicality that is matched by no other language" (<a href="https://ocaml.org/about">ocaml.org/about</a>). It descends from ML, compiles to native code, and has three properties that matter more than any marketing claim:</p>
+<ol><li><strong>Hindley–Milner type inference.</strong> You almost never write a type annotation, and you still get full static typing. Programs are as short as dynamically typed ones and as safe as annotated ones.</li><li><strong>A real module system.</strong> Functors (modules parameterised by modules) and signatures let you express abstraction that most languages cannot enforce — including abstract types whose representation is hidden outside the module.</li><li><strong>Native OCaml 5 concurrency.</strong> Since 5.0 there are two orthogonal features: <strong>domains</strong> for parallelism (multiple cores) and <strong>effect handlers</strong> for concurrency (many tasks on one core). <a href="https://github.com/ocaml-multicore/eio">Eio</a> is the standard library built on effect handlers.</li></ol>
+<p>Compilation is to native code via <code>ocamlopt</code>, to bytecode via <code>ocamlc</code>, and to JavaScript via <strong>Melange</strong> or js_of_ocaml.</p>
+<p><strong>Runtime characteristics, measured here</strong> on the OCaml 5.4.0 build in this repository: a full unit suite of 477 tests (the patched TLS library) runs in 0.24 s; the wire-layer suite of 36 golden-byte tests runs in ~2 ms. Startup is a few milliseconds. There is no JIT warmup and no GC pause tuning to do for typical web workloads.</p>
+<hr/>
+<h2 id="2-why-eio-and-not-lwt">2. Why Eio and not Lwt</h2>
+<p>This is the load-bearing decision, so it gets its own section with the mechanism, not a preference.</p>
+<h3 id="the-two-designs">The two designs</h3>
+<div class="tablewrap"><table><thead><tr><th></th><th>Lwt</th><th>Eio</th></tr></thead><tbody><tr><td>Model</td><td>Monadic promises; <code>&gt;&gt;=</code> / <code>let*</code></td><td>Direct style; ordinary <code>let</code></td></tr><tr><td>Function colouring</td><td><strong>Yes</strong> — every call in an async path returns <code>'a Lwt.t</code></td><td><strong>No</strong> — an Eio function looks like a blocking one</td></tr><tr><td>Where it comes from</td><td>OCaml 4 era, pre-effects</td><td>OCaml 5 effect handlers</td></tr><tr><td>Cancellation</td><td><code>Lwt.cancel</code>, cooperative</td><td>Structured: switches</td></tr><tr><td>Parallelism</td><td>None (single core)</td><td><code>Domain.spawn</code>, <code>domainslib</code>, <code>Eio.Executor_pool</code></td></tr><tr><td>Status</td><td>Maintained, widely deployed</td><td>The standard library the OCaml Platform is converging on</td></tr></tbody></table></div>
+<p>Tarides, which employs OCaml core developers, published <a href="https://tarides.com/blog/2024-03-20-eio-1-0-release-introducing-a-new-effects-ba">Eio 1.0: An Effects-Based I/O Library for OCaml</a> describing it as a new effects-based I/O stack, and separately published a <a href="https://tarides.com/blog/2023-09-27-tutorial-how-to-port-lwt-applications-to-eio">practical porting guide</a>. The Eio README introduces it as "<strong>Eio — Effects-Based Parallel IO for OCaml</strong>", and continues: "Eio provides an effects-based direct-style IO stack for OCaml 5. For example, you can use Eio to read and write files, make network connections, or perform CPU-intensive calculations." (<a href="https://github.com/ocaml-multicore/eio/blob/main/README.md">README</a>)</p>
+<p>Note the word <em>parallel</em>. Eio is not a single-core event loop with nicer syntax; it is designed around OCaml 5 domains, which is why <code>Eio.Executor_pool</code> exists.</p>
+<h3 id="why-direct-style-wins-for-an-llm-writing-code">Why direct style wins for an LLM writing code</h3>
+<p>Lwt's <code>let*</code> is a syntactic obligation that propagates. A function that calls a promise-returning function must itself return a promise, which changes its type, its callers, and every call site up the stack. In an LLM's output this shows up as two specific failure modes:</p>
+<ul><li><strong>Forgotten <code>let*</code>.</strong> The model writes <code>let x = f ()</code> where <code>f : unit -&gt; 'a Lwt.t</code>, and the program type-checks only if <code>x</code> is later used as a promise. The compiler catches it, but the model then often "fixes" it by inserting <code>Lwt.bind</code> in the wrong place.</li><li><strong>Colour mismatch.</strong> Calling a blocking function inside a promise chain, or the reverse, produces code that compiles under neither discipline.</li></ul>
+<p>Eio removes the class entirely. <code>Eio.Flow.read</code> blocks <em>in appearance</em> and yields <em>in fact</em>, because the scheduler is an effect handler. There is nothing to propagate, so there is nothing for the model to get wrong.</p>
+<h3 id="the-one-thing-lwt-still-has">The one thing Lwt still has</h3>
+<p>Ecosystem breadth. Searching the opam repository, a large share of mature libraries predate OCaml 5 and still target Lwt. <code>lwt_eio</code> exists to run them inside an Eio scheduler, and the porting guide above is the supported path. Use it as a boundary, not as a design.</p>
+<p><strong>Do not mix them for new code.</strong> Pick Eio at the top and adapt at the edges.</p>
+<hr/>
+<h2 id="3-benefits-with-mechanisms">3. Benefits, with mechanisms</h2>
+<p>Each benefit is stated with <em>why it is true</em>, because "OCaml is fast" is not usable by an LLM and "OCaml compiles to native code with an unboxed float array representation and a generational GC" is.</p>
+<h3 id="31-correctness-enforced-before-runtime">3.1 Correctness enforced before runtime</h3>
+<p>The type checker rejects whole categories of bug at compile time: null-pointer errors (there is no <code>null</code>; absence is <code>'a option</code>), unhandled cases (<code>match</code> on a variant is exhaustive-checked), and mutable-state aliasing surprises (immutable by default; <code>mutable</code> is opt-in and visible in the type).</p>
+<p>The practical consequence is that a green build carries more information than in most languages. Tarides makes the business case in <a href="https://tarides.com/blog/2022-11-22-six-surprising-reasons-the-ocaml-programming">Six Surprising Reasons OCaml is Good for Business</a>.</p>
+<h3 id="32-if-it-compiles-it-usually-works-and-why">3.2 "If it compiles, it usually works" — and why</h3>
+<p>This slogan is testable rather than mystical. The reason is that OCaml's type system captures <em>shape</em> very precisely:</p>
+<ul><li>Variants make illegal states unrepresentable. A result is <code>Ok of 'a | Error of 'e</code>; you cannot forget the error branch.</li><li>The module system hides representations, so a <code>Map.t</code> cannot be constructed except through the module that maintains its invariant.</li><li>Functors let you write a container once and have the compiler check every instantiation.</li></ul>
+<p>Measured in this repository: the wire layer's 36 golden tests compare exact bytes. When a byte-order bug was introduced (<code>Wire.r_u16</code>), the type checker said nothing — it was a logic bug — but the tests caught it immediately. OCaml helps with <em>shape</em>, not with <em>arithmetic</em>. Stating that limit honestly is more useful than overselling.</p>
+<h3 id="33-performance-without-a-runtime">3.3 Performance without a runtime</h3>
+<p>Native compilation, a generational GC with a minor heap that is typically a few megabytes, and unboxed representations for <code>float array</code> and records of floats. Tarides' and Jane Street's material both discuss production use; OCaml's <a href="https://ocaml.org/success-stories/large-scale-trading-system">success stories</a> include a large-scale trading system.</p>
+<p><strong>Measured here:</strong> parsing and framing 130 KB HTTP/2 search responses, five engines concurrently, completes in ~3.5 s wall clock at a 1200 ms per-host rate limit — i.e. the limit, not the language, is the bottleneck. With the limit removed the same work is 1.1–1.5 s.</p>
+<h3 id="34-multicore-properly">3.4 Multicore, properly</h3>
+<p>OCaml 5 adds two things most languages conflate (<a href="https://ocaml.org/manual/5.5/parallelism.html">OCaml manual, ch. 9</a>):</p>
+<ul><li><strong>Domains</strong> — actual OS threads with their own minor heaps, for CPU parallelism.</li><li><strong>Effect handlers</strong> — for concurrency within a domain.</li></ul>
+<p><code>domainslib</code> provides work-stealing pools; <code>Eio.Executor_pool</code> integrates CPU work into an Eio scheduler. This is why Eio can be both direct-style and parallel, which a single-threaded event loop cannot be.</p>
+<p>See also the <a href="https://github.com/ocaml-multicore/parallel-programming-in-multicore-ocaml">parallel programming tutorial</a> and the <a href="https://github.com/ocaml-multicore/ocaml5-parallelism-tutorial">OCaml 5 parallelism tutorial</a>.</p>
+<h3 id="35-refactoring-safety">3.5 Refactoring safety</h3>
+<p>Because inference is global and exhaustive matching is checked, adding a variant constructor produces a compile error at <em>every</em> place that must handle it. That is the single most useful property when an LLM is asked to "add a new case" — the compiler enumerates the work instead of the model guessing.</p>
+<h3 id="36-small-binaries-fast-startup-easy-deployment">3.6 Small binaries, fast startup, easy deployment</h3>
+<p>Native executables link statically against OCaml libraries. <code>dune build --profile release</code> produces a single binary; this repository's MCP server is one file, <code>~/.local/bin/mcp-search</code>, with no runtime to install.</p>
+<h3 id="37-readability-under-constraint">3.7 Readability under constraint</h3>
+<p>Expression-oriented syntax with <code>|&gt;</code> and pattern matching produces code that reads as a sequence of transformations. For LLMs this matters: less syntactic ceremony means fewer places to make a mistake that compiles.</p>
+<hr/>
+<h2 id="4-costs-and-honest-cons">4. Costs and honest cons</h2>
+<p>A codex that only lists benefits is marketing. These are real.</p>
+<h3 id="41-ecosystem-size">4.1 Ecosystem size</h3>
+<p>Smaller than Go, Rust, Python, or JavaScript. Consequences:</p>
+<ul><li>Fewer ready-made libraries; you write more yourself.</li><li>Some libraries are unmaintained; check the last release date before adopting.</li><li>Enterprise integrations (SSO, cloud SDKs) are thin compared to the mainstream.</li></ul>
+<h3 id="42-learning-curve">4.2 Learning curve</h3>
+<p>The module system and functors are genuinely hard. Most programmers need weeks before functors feel natural. Effect handlers add a second conceptual layer on top.</p>
+<h3 id="43-effect-handler-maturity">4.3 Effect-handler maturity</h3>
+<p>OCaml 5's effect handlers are relatively new. Tooling around them (profilers, debuggers) is less mature than for threads. The compiler does not yet support all optimisations across effect boundaries; performance-sensitive code sometimes needs explicit <code>Domain</code>-based work rather than effect-based.</p>
+<h3 id="44-build-system-lock-in">4.4 Build-system lock-in</h3>
+<p><code>dune</code> is effectively mandatory. That is good (it is excellent) and bad (alternatives are unsupported in practice). Package management is <code>opam</code>; both are separate tools with separate learning curves.</p>
+<h3 id="45-debugging">4.5 Debugging</h3>
+<p><code>gdb</code> works on native binaries, but OCaml values do not map to C values, so stack traces are less informative than in, say, Go. <code>OCAMLRUNPARAM=b</code> gives backtraces; expect to lean on tests more than on a debugger.</p>
+<h3 id="46-compile-times">4.6 Compile times</h3>
+<p>Whole-program type inference means a change deep in a module graph re-checks dependents. For large projects this is noticeably slower than Rust's crate-local checking. <code>dune</code>'s incremental builds mitigate it substantially.</p>
+<h3 id="47-frontend-is-the-weakest-link">4.7 Frontend is the weakest link</h3>
+<p>The JavaScript story (Melange, js_of_ocaml) works but is not the main road. Bundle sizes and DOM ergonomics are behind the JS-native ecosystem. §8.3 discusses this trade honestly.</p>
+<h3 id="48-not-a-data-science-language">4.8 Not a data-science language</h3>
+<p>No NumPy/Pandas equivalent with the same depth. If the product needs ML inference, call out to a service rather than porting.</p>
+<hr/>
+<h2 id="5-the-type-system-as-an-engineering-tool">5. The type system as an engineering tool</h2>
+<p>This section is the practical payoff of §3, written so an LLM can apply it.</p>
+<h3 id="51-make-illegal-states-unrepresentable">5.1 Make illegal states unrepresentable</h3>
+<pre class="code" data-lang="ocaml"><code>(* Bad: two fields that must agree, enforced by convention *)
+type conn = { connected : bool; socket : Unix.file_descr option }
+
+(* Good: the impossible combination cannot be constructed *)
+type conn = Disconnected | Connected of Unix.file_descr</code></pre>
+<p>Rule for an LLM: if two fields must agree, they belong in a variant.</p>
+<h3 id="52-option-instead-of-null">5.2 Option instead of null</h3>
+<pre class="code" data-lang="ocaml"><code>let find_user id : user option = ...
+match find_user 3 with
+| Some u -&gt; render u
+| None -&gt; not_found ()</code></pre>
+<p>There is no nullable type. <code>Option.get</code> exists and raises; prefer <code>match</code>, <code>Option.value ~default</code>, or <code>Option.bind</code>.</p>
+<h3 id="53-result-instead-of-exceptions-for-expected-failures">5.3 Result instead of exceptions for expected failures</h3>
+<pre class="code" data-lang="ocaml"><code>type error = Not_found | Forbidden | Db of string
+
+let load id : (record, error) result = ...</code></pre>
+<p>Exceptions remain for programmer error. Use <code>result</code> at boundaries where the caller must decide: this is what makes error handling visible in the signature, and what lets the compiler force you to handle it.</p>
+<h3 id="54-exhaustive-matching-as-a-worklist">5.4 Exhaustive matching as a worklist</h3>
+<pre class="code" data-lang="ocaml"><code>type gate = None_ | Recaptcha | Cloudflare | Unknown_gate of string
+
+let retryable = function
+  | None_ | Recaptcha | Cloudflare -&gt; true
+  | Unknown_gate _ -&gt; false</code></pre>
+<p>Add a constructor and every <code>match</code> that lacks a wildcard becomes a compile error listing the exact places to update.</p>
+<p><strong>Corollary for LLMs:</strong> avoid <code>_ -&gt;</code> wildcards in matches over your own variants. The wildcard silences the very check that makes refactoring safe.</p>
+<h3 id="55-abstract-types-to-protect-invariants">5.5 Abstract types to protect invariants</h3>
+<pre class="code" data-lang="ocaml"><code>module Counter : sig
+  type t
+  val create : unit -&gt; t
+  val incr : t -&gt; t
+  val value : t -&gt; int
+end = struct
+  type t = int ref
+  let create () = ref 0
+  let incr r = incr r; r
+  let value r = !r
+end</code></pre>
+<p>Outside the module, <code>t</code> is opaque — you cannot fabricate one. This is stronger than most languages' access modifiers because it constrains <em>construction</em>, not just naming.</p>
+<h3 id="56-phantom-types-for-units-and-states">5.6 Phantom types for units and states</h3>
+<pre class="code" data-lang="ocaml"><code>type 'a id
+type user
+type post
+val delete : user id -&gt; post id -&gt; unit</code></pre>
+<p><code>delete post_id user_id</code> does not compile. This pattern prevents the entire class of "wrong ID passed" bugs that unit tests usually catch late.</p>
+<hr/>
+<h2 id="6-the-opam-package-list-categorised">6. The opam package list, categorised</h2>
+<p><strong>Every entry below was verified with <code>opam show &lt;pkg&gt; -f version,synopsis</code> against the installed opam repository</strong> (opam 2.5.0, OCaml 5.4.0), on 2026-12-03. Versions are the latest in that repository at that moment. Packages that do not exist are listed only in §6.14 so you do not go looking for them.</p>
+<p>Legend: <strong>EIO</strong> = built for/with Eio; <strong>AGNOSTIC</strong> = no concurrency model of its own; <strong>LEGACY</strong> = Lwt/Async-era, use only at a boundary.</p>
+<h3 id="61-core-concurrency-and-io-eio">6.1 Core concurrency and IO — EIO</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>eio</code></td><td>1.7</td><td>Effect-based direct-style IO API. The core: <code>Flow</code>, <code>Buf_read</code>, <code>Buf_write</code>, <code>Net</code>, <code>Path</code>, <code>Time</code>, <code>Switch</code>, <code>Pool</code></td></tr><tr><td><code>eio_main</code></td><td>1.7</td><td>Platform-selecting mainloop. Use <code>Eio_main.run</code> in executables</td></tr><tr><td><code>eio_linux</code></td><td>1.7</td><td>Linux backend using <code>io_uring</code></td></tr><tr><td><code>eio_posix</code></td><td>1.7</td><td>POSIX backend (kqueue/epoll/threads)</td></tr><tr><td><code>eio.utils</code></td><td>1.7</td><td>Helpers for writing Eio backends</td></tr></tbody></table></div>
+<p><strong>Implementation note that matters:</strong> <code>eio_linux</code> uses io_uring. On kernels/containers where io_uring is unavailable or restricted, <code>eio_posix</code> is the fallback. <code>eio_main</code> picks for you.</p>
+<h3 id="62-web-servers-and-http-eio">6.2 Web servers and HTTP — EIO</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>dream</code></td><td>1.0.0</td><td>Tidy, feature-complete web framework — routing, templating, sessions, WebSockets, HTTP/2. Built on a pluggable concurrency backend including Eio</td></tr><tr><td><code>dream-html</code></td><td>4.0.0</td><td>Typed HTML eDSL for Dream; also usable server-side to render fragments</td></tr><tr><td><code>dream-serve</code></td><td>1.0.1</td><td>Live-reload helper for development</td></tr><tr><td><code>cohttp-eio</code></td><td>6.3.0</td><td>CoHTTP client/server with an Eio backend</td></tr><tr><td><code>httpun</code></td><td>0.2.0</td><td>Low-level HTTP/1.1 protocol library (used by httpun-eio ecosystems)</td></tr><tr><td><code>h2</code></td><td>0.13.0</td><td>HTTP/2 framing and HPACK</td></tr></tbody></table></div>
+<p><code>cohttp-lwt-unix</code> 6.3.0 (<strong>LEGACY</strong>) is the Lwt variant. Do not add it to a new project.</p>
+<h3 id="63-tls-and-cryptography">6.3 TLS and cryptography</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>tls</code></td><td>2.1.5</td><td>Pure-OCaml TLS implementation</td></tr><tr><td><code>tls-eio</code></td><td>2.1.5</td><td>Eio transport for <code>tls</code> — <strong>EIO</strong></td></tr><tr><td><code>tls-mirage</code></td><td>2.1.4</td><td>MirageOS transport for <code>tls</code></td></tr><tr><td><code>x509</code></td><td>1.2.0</td><td>X.509 certificate parsing and validation</td></tr><tr><td><code>mirage-crypto</code></td><td>1.2.0</td><td>Symmetric ciphers, hashes, RNG</td></tr><tr><td><code>mirage-crypto-rng</code></td><td>1.2.0</td><td>RNG plumbing (<code>mirage-crypto-rng.unix</code> for a host seed)</td></tr><tr><td><code>ca-certs</code></td><td>1.0.3</td><td>System CA certificate store access</td></tr><tr><td><code>digestif</code></td><td>1.4.2</td><td>SHA*, BLAKE2/3, RIPEMD160, MD5</td></tr></tbody></table></div>
+<h3 id="64-data-formats-and-serialisation-agnostic">6.4 Data formats and serialisation — AGNOSTIC</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>yojson</code></td><td>3.0.0</td><td>Optimised JSON parsing and printing</td></tr><tr><td><code>ppx_deriving_yojson</code></td><td>(repo)</td><td>Derive JSON converters from type definitions</td></tr><tr><td><code>ppx_yojson_conv</code></td><td>(repo)</td><td>Jane Street's JSON deriver</td></tr><tr><td><code>sexplib</code></td><td>v0.17.0</td><td>S-expression serialisation</td></tr><tr><td><code>ppx_sexp_conv</code></td><td>v0.17.1</td><td>Derive S-expression converters</td></tr><tr><td><code>angstrom</code></td><td>0.16.1</td><td>Parser combinators built for speed; the standard binary-protocol tool</td></tr><tr><td><code>uri</code></td><td>4.4.0</td><td>RFC3986 URI/URL parsing</td></tr><tr><td><code>ptime</code></td><td>1.2.0</td><td>POSIX time, calendar-aware</td></tr><tr><td><code>base64</code></td><td>3.5.2</td><td>Base64 encoding</td></tr><tr><td><code>multipart_form</code></td><td>0.8.0</td><td>RFC2183/2388/7578 multipart parsing</td></tr></tbody></table></div>
+<h3 id="65-databases">6.5 Databases</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>caqti</code></td><td>3.1.0</td><td>Unified interface to relational databases (pool, typed queries)</td></tr><tr><td><code>caqti-eio</code></td><td>3.1.0</td><td>Eio support for Caqti — <strong>EIO</strong></td></tr><tr><td><code>caqti-driver-sqlite3</code></td><td>3.1.0</td><td>SQLite driver via C bindings</td></tr><tr><td><code>caqti-driver-postgresql</code></td><td>3.1.0</td><td>PostgreSQL driver via C bindings</td></tr><tr><td><code>sqlite3</code></td><td>5.4.2</td><td>Direct SQLite3 bindings, if you want no abstraction</td></tr><tr><td><code>pgx_lwt</code></td><td>2.2</td><td>Pure-OCaml PostgreSQL (<strong>LEGACY</strong>, Lwt)</td></tr><tr><td><code>redis</code></td><td>0.8</td><td>Redis client (blocking interface)</td></tr><tr><td><code>redis-lwt</code></td><td>0.8</td><td>Redis client, Lwt interface (<strong>LEGACY</strong>)</td></tr><tr><td><code>irmin</code></td><td>3.11.0</td><td>Git-like distributed store</td></tr><tr><td><code>git</code></td><td>3.19.0</td><td>Git format and protocol in pure OCaml</td></tr></tbody></table></div>
+<p><strong>Caqti + Eio is the recommended database path.</strong> <code>caqti-eio</code> gives you a connection pool that cooperates with the scheduler.</p>
+<h3 id="66-text-parsing-cli">6.6 Text, parsing, CLI</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>re</code></td><td>1.14.0</td><td>Regular expressions (PCRE-like, pure OCaml)</td></tr><tr><td><code>stringext</code></td><td>1.6.0</td><td>Extra string functions</td></tr><tr><td><code>astring</code></td><td>0.8.5</td><td>Alternative <code>String</code> module with better ergonomics</td></tr><tr><td><code>fmt</code></td><td>0.11.0</td><td>Format pretty-printer combinators</td></tr><tr><td><code>logs</code></td><td>0.10.0</td><td>Logging infrastructure</td></tr><tr><td><code>cmdliner</code></td><td>2.1.1</td><td>Declarative CLI definitions — arguments, help, subcommands</td></tr><tr><td><code>fpath</code></td><td>0.7.3</td><td>Typed file paths (prevents string/path confusion)</td></tr><tr><td><code>bos</code></td><td>0.3.0</td><td>Basic OS interaction on top of <code>fpath</code></td></tr><tr><td><code>notty</code></td><td>0.2.3</td><td>Terminal UI</td></tr></tbody></table></div>
+<h3 id="67-testing-and-quality">6.7 Testing and quality</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>alcotest</code></td><td>1.10.1</td><td>Lightweight, colourful test framework</td></tr><tr><td><code>ppx_inline_test</code></td><td>v0.17.1</td><td>Inline <code>let%test</code> assertions in source</td></tr><tr><td><code>ppx_expect</code></td><td>v0.17.3</td><td>Cram-style expectation tests</td></tr><tr><td><code>bisect_ppx</code></td><td>2.8.3</td><td>Code coverage instrumentation</td></tr></tbody></table></div>
+<p><code>alcotest-lwt</code> 1.10.1 exists but is <strong>LEGACY</strong>.</p>
+<h3 id="68-metaprogramming-ppx">6.8 Metaprogramming (ppx)</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>ppx_deriving</code></td><td>6.2.0</td><td>Family of <code>[@@deriving]</code> plugins (show, eq, ord, map, fold)</td></tr><tr><td><code>ppx_let</code></td><td>v0.17.1</td><td>Monadic let-bindings (useful for <code>Result</code>, not only promises)</td></tr><tr><td><code>ppx_blob</code></td><td>0.9.0</td><td>Embed a file as a string constant at compile time</td></tr><tr><td><code>crunch</code></td><td>4.1.0</td><td>Compile a directory tree into an OCaml module of static assets</td></tr></tbody></table></div>
+<p><code>ppx_blob</code> and <code>crunch</code> are the answer to "ship a single binary with assets".</p>
+<h3 id="69-parallelism-eio-compatible">6.9 Parallelism — EIO-compatible</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>domainslib</code></td><td>0.5.2</td><td>Work-stealing parallel structures over domains (<code>Task</code>, <code>Chan</code>, <code>Num_domains</code>)</td></tr><tr><td><code>kcas</code></td><td>0.7.0</td><td>Software transactional memory on lock-free multi-word CAS</td></tr><tr><td><code>saturn</code></td><td>1.0.0</td><td>Concurrent-safe data structures for multicore</td></tr></tbody></table></div>
+<h3 id="610-frontend-and-javascript">6.10 Frontend and JavaScript</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>melange</code></td><td>7.0.1-414</td><td>OCaml/Reason → JavaScript compiler, npm-integrated</td></tr><tr><td><code>melange-webapi</code></td><td>0.22.0</td><td>DOM and Web API bindings for Melange</td></tr><tr><td><code>brr</code></td><td>0.0.9</td><td>Browser programming toolkit for OCaml</td></tr><tr><td><code>js_of_ocaml</code></td><td>6.5.0</td><td>Compile OCaml bytecode to JavaScript</td></tr><tr><td><code>reason</code></td><td>3.18.0</td><td>Alternate syntax for OCaml</td></tr></tbody></table></div>
+<h3 id="611-the-lwt-bridge-legacy-boundary-use-only">6.11 The Lwt bridge — LEGACY, boundary use only</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>lwt_eio</code></td><td>0.6</td><td>Run Lwt code inside an Eio scheduler. <strong>The sanctioned migration path</strong></td></tr><tr><td><code>lwt</code></td><td>6.1.3</td><td>Promises and event-driven I/O</td></tr></tbody></table></div>
+<h3 id="612-documentation">6.12 Documentation</h3>
+<div class="tablewrap"><table><thead><tr><th>Package</th><th>Version</th><th>What it does</th></tr></thead><tbody><tr><td><code>odoc</code></td><td>3.2.2</td><td>Documentation generator from <code>.mli</code> files and doc comments</td></tr></tbody></table></div>
+<h3 id="613-verified-but-not-in-the-opam-repo">6.13 Verified but not in the opam repo</h3>
+<p><code>htmx</code> — <strong>not an OCaml package</strong>. HTMX is a JavaScript file served to the browser, obtained from <a href="https://htmx.org/">htmx.org</a> or npm. Do not <code>opam install htmx</code>; it does not exist, and searching for it in the repo returns nothing.</p>
+<h3 id="614-names-that-do-not-exist-in-the-repo">6.14 Names that do NOT exist in the repo</h3>
+<p>Checked and absent, so an LLM does not invent them: <code>pgsql_async</code>. Use <code>caqti-driver-postgresql</code> or <code>pgx_lwt</code> (<strong>LEGACY</strong>).</p>
+<h3 id="615-a-minimal-real-dune-project-for-an-eio-web-service">6.15 A minimal, real <code>dune-project</code> for an Eio web service</h3>
+<pre class="code" data-lang="lisp"><code>(lang dune 3.17)
+(name my_service)
+(generate_opam_files true)
+
+(package
+ (name my_service)
+ (synopsis "An Eio web service")
+ (depends
+  (ocaml (&gt;= 5.1))
+  (dune (&gt;= 3.17))
+  eio eio_main
+  dream
+  yojson
+  caqti caqti-eio caqti-driver-sqlite3
+  logs fmt cmdliner
+  (alcotest :with-test)))</code></pre>
+<hr/>
+<h2 id="7-build-and-tooling">7. Build and tooling</h2>
+<h3 id="71-opam">7.1 opam</h3>
+<p><code>opam</code> is the package manager; <code>opam-repository</code> is the package index (<a href="https://ocaml.org/tools/opam-repository">docs</a>). A <strong>switch</strong> isolates a compiler and a package set:</p>
+<pre class="code" data-lang="bash"><code>opam switch create 5.4.0          # create and select
+eval "$(opam env)"                # activate in this shell
+opam install eio eio_main dream   # install
+opam show eio -f version,synopsis # inspect before adopting
+opam list --depends-on eio        # what would break</code></pre>
+<p><strong>Practical warning learned in this repository:</strong> when you build a <em>patched</em> library into a custom prefix, any later <code>dune build</code> in a consumer tree can re-resolve the findlib database and clear the installed package. The durable fix is a private <code>--build-dir</code> per build invocation. See §11.</p>
+<h3 id="72-dune">7.2 dune</h3>
+<p><code>dune</code> is the build system (<a href="https://tarides.com/blog/2024-09-26-introducing-dune-the-essential-build-system-">intro</a>). Minimum viable layout:</p>
+<pre class="code"><code>dune-project
+bin/dune          (executable (name main) (libraries mylib eio_main))
+lib/dune          (library (name mylib) (libraries eio))
+test/dune         (test (name test_mylib) (libraries mylib alcotest))</code></pre>
+<p>Commands that matter:</p>
+<pre class="code" data-lang="bash"><code>dune build                # build everything
+dune build @all           # including tests
+dune runtest              # run tests
+dune build --profile release
+dune exec bin/main.exe -- --help</code></pre>
+<h3 id="73-publishing">7.3 Publishing</h3>
+<p><code>dune build @install</code> then <code>opam publish</code> (<a href="https://ocaml.org/docs/publishing-packages-w-dune">guide</a>).</p>
+<hr/>
+<h2 id="8-architecture-frontend-backend-htmx-javascript">8. Architecture: frontend, backend, HTMX, JavaScript</h2>
+<h3 id="81-the-shape-that-works">8.1 The shape that works</h3>
+<pre class="code"><code>browser ──HTTP──&gt; Eio server (Dream or httpun+eio)
+                    │  renders HTML server-side
+                    │  returns HTML fragments for interactions
+                    ├──&gt; caqti-eio ──&gt; PostgreSQL / SQLite
+                    └──&gt; eio + tls-eio ──&gt; upstream APIs</code></pre>
+<p>One executable. No separate frontend build step unless you need rich client state.</p>
+<h3 id="82-why-htmx">8.2 Why HTMX</h3>
+<p>HTMX (<a href="https://htmx.org/">htmx.org</a>) is a ~14 KB script that lets HTML attributes issue requests and swap returned HTML into the DOM:</p>
+<pre class="code" data-lang="html"><code>&lt;button hx-get="/invoices/42/lines" hx-target="#lines" hx-swap="innerHTML"&gt;
+  Load lines
+&lt;/button&gt;</code></pre>
+<p><strong>Why it fits an OCaml backend specifically:</strong></p>
+<ol><li><strong>The server already owns rendering.</strong> OCaml's strength is the server; Dream + <code>dream-html</code> produce typed HTML. HTMX keeps the UI in that language instead of duplicating it in JavaScript.</li><li><strong>No serialisation boundary.</strong> You return HTML, not JSON that a client must re-render. There is no schema to keep in sync across two languages — which is exactly the kind of duplication an LLM gets wrong.</li><li><strong>State stays on the server.</strong> No client-side state machine to debug; the URL and the DOM carry state.</li><li><strong>Type-safe fragments.</strong> With <code>dream-html</code>, a fragment is an OCaml value; a missing closing tag is a compile error, not a rendering surprise.</li></ol>
+<p><strong>Where HTMX is the wrong tool:</strong> heavy client-side interactivity (drag-and-drop editors, offline-first, real-time collaborative cursors). For those, see §8.3.</p>
+<h3 id="83-how-javascript-fits">8.3 How JavaScript fits</h3>
+<p>Three options, in order of preference for an OCaml project:</p>
+<div class="tablewrap"><table><thead><tr><th>Approach</th><th>When</th><th>Cost</th></tr></thead><tbody><tr><td><strong>None</strong> (HTMX only)</td><td>CRUD, dashboards, forms, admin</td><td>None — this is the default</td></tr><tr><td><strong>Melange</strong></td><td>Need real client logic, want one language</td><td>npm build step; bindings are verbose</td></tr><tr><td><strong>js_of_ocaml</strong></td><td>Need to reuse OCaml server code in the browser</td><td>Larger bundles than Melange for new code</td></tr></tbody></table></div>
+<p><strong>Measured reality:</strong> Melange compiles OCaml/Reason to JS with npm integration (<a href="https://melange.re/">melange.re</a>), and <code>brr</code> provides a lighter-weight browser toolkit (<code>brr</code> 0.0.9). Both work. Neither matches the JS-native ecosystem for bundle size or DOM ergonomics — that is the honest trade from §4.7.</p>
+<p><strong>Rule for an LLM:</strong> start with HTMX and zero JavaScript. Add Melange only when a specific interaction cannot be expressed as a request-and-swap. Do not scaffold a SPA by default.</p>
+<h3 id="84-a-working-eio-server-skeleton">8.4 A working Eio server skeleton</h3>
+<pre class="code" data-lang="ocaml"><code>(* bin/main.ml *)
+let () =
+  Eio_main.run @@ fun env -&gt;
+  Eio.Switch.run @@ fun sw -&gt;
+  let clock = Eio.Stdenv.clock env in
+  ignore clock;
+  Dream.run ~interface:"127.0.0.1" ~port:8080
+  @@ Dream.logger
+  @@ Dream.router [
+       Dream.get "/" (fun _ -&gt;
+         Dream.html "&lt;h1&gt;Hello from Eio&lt;/h1&gt;");
+       Dream.get "/health" (fun _ -&gt;
+         Dream.json {|{"ok":true}|});
+     ]</code></pre>
+<p>Dream's own getting-started cookbook is at <a href="https://ocaml.org/cookbook/start-a-web-server-hello-world/dream-server">ocaml.org/cookbook</a>.</p>
+<hr/>
+<h2 id="9-security-owasp-top-10-and-why-ocaml-helps">9. Security: OWASP Top 10 and why OCaml helps</h2>
+<blockquote><p><strong>Provenance note.</strong> The OWASP categories and their names are from <a href="https://owasp.org/">owasp.org</a> and the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>. The mapping from each category to OCaml mechanisms is <strong>my analysis</strong> of how the language's features interact with the class of bug. OWASP does not publish language-specific endorsements, and I am not claiming it does.</p></blockquote>
+<h3 id="a01-broken-access-control">A01 — Broken Access Control</h3>
+<p><em>The bug class:</em> missing or wrong authorisation checks on an object.</p>
+<p><em>What OCaml gives you:</em> the type system can make the check structurally unavoidable.</p>
+<pre class="code" data-lang="ocaml"><code>(* Capability style: you cannot perform the action without the proof *)
+module Access : sig
+  type 'a permitted
+  val view_invoice : user -&gt; invoice_id -&gt; invoice permitted option
+end = struct
+  type 'a permitted = unit
+  let view_invoice user id =
+    if owns user id then Some () else None
+end
+
+val render_invoice : invoice_id -&gt; invoice_id Access.permitted -&gt; html</code></pre>
+<p><code>render_invoice</code> cannot be called without first obtaining a <code>permitted</code> value, which only <code>view_invoice</code> can produce — and it checks. This turns "did we forget the check?" from a review question into a compile question.</p>
+<p><em>Caveat:</em> this is a design pattern, not automatic. It requires discipline. Nothing stops a developer from writing an unchecked path.</p>
+<h3 id="a02-cryptographic-failures">A02 — Cryptographic Failures</h3>
+<p><em>What OCaml gives you:</em> memory safety for key material (no buffer overruns, no use-after-free), and pure-OCaml TLS.</p>
+<div class="tablewrap"><table><thead><tr><th>Concern</th><th>Package</th></tr></thead><tbody><tr><td>TLS transport</td><td><code>tls</code> + <code>tls-eio</code></td></tr><tr><td>Certificate validation</td><td><code>x509</code> + <code>ca-certs</code></td></tr><tr><td>Symmetric crypto</td><td><code>mirage-crypto</code></td></tr></tbody></table></div>
+<p>A GC-managed language does <strong>not</strong> zero key material reliably; <code>Bytes.fill</code> before dropping a buffer is still your job. That is a real limitation and it is shared with every managed runtime.</p>
+<h3 id="a03-injection-sql-command-template">A03 — Injection (SQL, command, template)</h3>
+<p><em>This is where OCaml's advantage is largest.</em></p>
+<p><strong>SQL.</strong> <code>caqti</code> is typed and parameterised by construction: you supply a query with placeholders and a tuple of parameters; string concatenation into SQL is not the idiomatic path.</p>
+<pre class="code" data-lang="ocaml"><code>let get_user (module Db : Caqti_eio.CONNECTION) id =
+  Db.find_opt (module struct
+    type t = int * string
+    let t = Caqti_type.(tup2 int string)
+  end) "SELECT id, name FROM users WHERE id = ?" id</code></pre>
+<p>The driver binds the parameter; there is no string interpolation in the normal API.</p>
+<p><strong>Shell.</strong> <code>bos</code> builds command lines as typed values rather than concatenated strings.</p>
+<p><strong>Templates.</strong> <code>dream-html</code> is an OCaml eDSL — a user-supplied string inserted as <em>text</em> is escaped by the combinator; it cannot become markup unless you explicitly ask for raw.</p>
+<p><strong>Honest caveat:</strong> all three can be bypassed by calling the raw string API (<code>Caqti_query</code> directly, <code>Dream.html</code> with concatenated input). Types discourage it; they do not make it impossible.</p>
+<h3 id="a04-insecure-design">A04 — Insecure Design</h3>
+<p>Not a language property. OCaml helps indirectly: exhaustive variants force you to enumerate states, which surfaces missing states during design.</p>
+<h3 id="a05-security-misconfiguration">A05 — Security Misconfiguration</h3>
+<p><code>dune</code>/<code>opam</code> pin exact versions in <code>dune-project</code> and <code>*.opam</code>, and the lockfile (<code>opam.locked</code>) records the full transitive set. That makes "what is deployed?" answerable — which is the practical core of this category.</p>
+<h3 id="a06-vulnerable-and-outdated-components">A06 — Vulnerable and Outdated Components</h3>
+<p><code>opam outdated</code> lists upgradable packages; <code>opam list --depends-on &lt;pkg&gt;</code> shows blast radius before you upgrade. The repository is signed (opam 2 uses repository signing), so package substitution is detectable.</p>
+<h3 id="a07-identification-and-authentication-failures">A07 — Identification and Authentication Failures</h3>
+<p>No language help beyond the general ones. Use a vetted password-hashing library; do not hand-roll. OCaml's small ecosystem here is a <em>disadvantage</em> — fewer audited options means more care required.</p>
+<h3 id="a08-software-and-data-integrity-failures-incl-deserialisation">A08 — Software and Data Integrity Failures (incl. deserialisation)</h3>
+<p><strong>OCaml's strongest structural advantage.</strong> There is no general-purpose "deserialise arbitrary object graph" facility like Java serialisation or Python pickle. You write a parser against a declared type:</p>
+<ul><li><code>yojson</code> parses to a JSON AST; converting that to a domain type is explicit code you write, with <code>result</code> errors.</li><li><code>angstrom</code> builds parsers from combinators; malformed input is an <code>Error</code>, not a crash.</li><li>There is no <code>eval</code>-an-object-graph equivalent.</li></ul>
+<p>The attack class "send a malicious serialised blob that constructs arbitrary types" has no direct analogue. That is a genuine, structural win, not a slogan.</p>
+<h3 id="a09-security-logging-and-monitoring-failures">A09 — Security Logging and Monitoring Failures</h3>
+<p><code>logs</code> gives structured, levelled logging with pluggable reporters; sources are named, so you can route by component. Nothing enforces that you log the right things.</p>
+<h3 id="a10-server-side-request-forgery">A10 — Server-Side Request Forgery</h3>
+<p>No structural defence. <code>uri</code> gives you a parsed URL you can inspect (scheme, host, port) before dialling, which makes an allowlist check straightforward:</p>
+<pre class="code" data-lang="ocaml"><code>let safe_target u =
+  let u = Uri.of_string u in
+  match Uri.scheme u, Uri.host u with
+  | Some "https", Some h when List.mem h allowlist -&gt; Ok u
+  | _ -&gt; Error `Forbidden_target</code></pre>
+<p>The check is still yours to write. The parsing being typed makes it less error-prone than string prefix matching.</p>
+<h3 id="911-what-ocaml-does-not-protect-you-from">9.11 What OCaml does NOT protect you from</h3>
+<p>Stated plainly, because a codex that implies otherwise is dangerous:</p>
+<ul><li><strong>Logic errors.</strong> Wrong authorisation <em>logic</em> compiles fine.</li><li><strong>Missing output encoding in raw HTML.</strong> If you bypass the eDSL, you get XSS.</li><li><strong>Injection through a string-building API.</strong> The safe path is default, not mandatory.</li><li><strong>Secrets in memory.</strong> GC does not zero.</li><li><strong>Timing attacks.</strong> Constant-time comparison is a library concern, not a type concern.</li><li><strong>Business-logic abuse.</strong> Rate limits, quotas — operational, not type-level.</li></ul>
+<p>The correct summary: <strong>OCaml eliminates whole memory-safety and type-confusion classes and makes several injection classes structurally awkward; it does not make an application secure by itself.</strong></p>
+<hr/>
+<h2 id="10-ocaml-and-agentic-coding">10. OCaml and agentic coding</h2>
+<p>This is a claim that needs evidence and a mechanism, not enthusiasm.</p>
+<h3 id="101-the-mechanism-the-compiler-as-a-verifier">10.1 The mechanism: the compiler as a verifier</h3>
+<p>An LLM is a probabilistic generator. Its failure mode is plausible-looking code that does not do what was asked. OCaml's contribution is that a large fraction of "plausible but wrong" fails to compile:</p>
+<div class="tablewrap"><table><thead><tr><th>Failure mode</th><th>Caught by</th></tr></thead><tbody><tr><td>Wrong argument order</td><td>Types, if the types differ</td></tr><tr><td>Forgotten error branch</td><td><code>result</code> + exhaustive match</td></tr><tr><td>Missing case after a variant change</td><td>Exhaustive match</td></tr><tr><td>Calling a function with the wrong resource</td><td>Capability rows in Eio (<code>'a Eio.Net.ty r</code>)</td></tr><tr><td>Wrong concurrency discipline</td><td>Eio has one; Lwt mixing is a type error</td></tr><tr><td>Null dereference</td><td>No null exists</td></tr></tbody></table></div>
+<p>What is <em>not</em> caught: arithmetic, boundary conditions, wrong business logic, and the semantics of a third-party API. Which means the compiler is a filter, not a proof.</p>
+<h3 id="102-the-practical-consequence-for-a-code-writing-agent">10.2 The practical consequence for a code-writing agent</h3>
+<p>A tight loop of "generate → <code>dune build</code> → read error → fix" converges faster in OCaml than in a dynamic language, because the error is precise and local. In this repository, an entire class of bug was found this way repeatedly: <code>Eio.Time.clock</code> cannot be a record field (it is a capability row), which the compiler reported four times with four different spellings until the design was changed to pass <code>~clock</code> explicitly.</p>
+<p>That is the characteristic OCaml agent experience: the compiler refuses, names the constraint, and the fix is small and unambiguous.</p>
+<h3 id="103-where-ocaml-is-harder-for-an-agent">10.3 Where OCaml is <em>harder</em> for an agent</h3>
+<ul><li><strong>Smaller training corpus.</strong> Fewer examples per API means more hallucinated function names. Mitigation: keep a local <code>.mli</code> dump; <code>odoc</code> output is the ground truth.</li><li><strong>The module system.</strong> Functor-heavy code is hard to generate blind. Mitigation: prefer first-order modules; use functors only where the abstraction pays.</li><li><strong>Effect handlers are new.</strong> Models have seen less OCaml 5 Eio than OCaml 4 Lwt, so an agent may reach for <code>Lwt</code>. Mitigation: state "Eio only" in the prompt and in the repo.</li></ul>
+<h3 id="1031-what-the-guidelines-actually-say-about-warnings">10.3.1 What the guidelines actually say about warnings</h3>
+<p>The official <a href="https://ocaml.org/docs/guidelines">OCaml Programming Guidelines</a> are blunt about the mechanism this section relies on:</p>
+<blockquote><p>"Compiler warnings are meant to prevent potential errors, which is why you absolutely must heed them and correct your programs if compiling them produces such warnings."</p></blockquote>
+<p>That is the licence for <code>-warn-error +a</code> below. It is not a stylistic preference imposed by this document; it is what the language's own guidelines instruct.</p>
+<h3 id="104-a-working-agent-contract">10.4 A working agent contract</h3>
+<pre class="code"><code>Language: OCaml 5.4, Eio only (never Lwt for new code).
+Build:    dune build @all &amp;&amp; dune runtest
+Verify:   no warnings allowed; -w @a with -warn-error +a in dune
+Style:    no `_ -&gt;` wildcard on project-owned variants
+Errors:   `result` at module boundaries; exceptions only for programmer error
+Resources: Eio switches for lifetimes; pass `~clock` explicitly, never store a clock</code></pre>
+<p>With <code>-warn-error +a</code> (warnings as errors), the compiler additionally rejects unused variables, non-exhaustive matches, and fragile pattern matches. That is the single highest leverage line in a <code>dune</code> file for agent-written code.</p>
+<hr/>
+<h2 id="11-reference-implementations-in-this-repository">11. Reference implementations in this repository</h2>
+<p>This codex is not theoretical — it accompanies working code that exercises the claims above.</p>
+<div class="tablewrap"><table><thead><tr><th>Path</th><th>What it demonstrates</th></tr></thead><tbody><tr><td><code>runtime/src/eio_search.ml</code></td><td>Eio scheduler: fibres, per-host rate limiter, retry, <code>Eio.Time.with_timeout</code> deadlines</td></tr><tr><td><code>runtime/src/framing.ml</code></td><td>HTTP/1.1 response reader that owns framing and reports bytes consumed</td></tr><tr><td><code>runtime/src/conn_pool.ml</code></td><td>Connection reuse across fibres, with an Eio switch owned by the pool</td></tr><tr><td><code>runtime/src/challenge.ml</code></td><td>Gate detection: six vendors plus <code>no-server-results</code>, exhaustively matched</td></tr><tr><td><code>runtime/src/cookiejar.ml</code></td><td>Domain/path-scoped jar with 15 unit tests</td></tr><tr><td><code>runtime/src/google_cse.ml</code></td><td>JSONP client, <code>result</code>-based error propagation</td></tr><tr><td><code>runtime/src/searxng.ml</code></td><td>Local HTTP + JSON client</td></tr><tr><td><code>runtime/src/mcp_server.ml</code></td><td>MCP stdio server — an agent-facing tool surface</td></tr><tr><td><code>runtime/src/wire.ml</code>, <code>profile.ml</code>, <code>client_hello.ml</code></td><td>Byte-exact TLS ClientHello construction</td></tr><tr><td><code>patches/ocaml-tls-chrome-hello.patch</code></td><td>Patching a real TLS stack through its public API; 477/477 upstream tests pass</td></tr></tbody></table></div>
+<p>Verified gates: <code>tools/all-gates.sh</code> runs 14 checks — wire layer, ocaml-tls suite, gate classifier, real-Chrome DOM detection, cookie jar, five engine parsers, framing, pool, Google CSE, SearXNG, and the installed MCP binary.</p>
+<p><strong>Three lessons from building it, each of which cost multiple rounds:</strong></p>
+<ol><li><strong>In Eio, a switch is a lifetime commitment.</strong> Forking a fibre on a switch extends that switch's life. Three wrong deadline designs (fork-a-sleeper, nested switch, both) were replaced by <code>Eio.Time.with_timeout</code>.</li><li><strong>Capability rows cannot be narrowed.</strong> <code>Eio.Net.ty r</code> and <code>Eio.Time.clock</code> are rows; you cannot store a narrow one in a record field. Pass the environment or pass <code>~clock</code>.</li><li><strong>A pooled connection needs a framing-owning reader.</strong> Reading only the headers leaves the body in the socket, and the next request reads a hexadecimal chunk length where a status line belongs.</li></ol>
+<hr/>
+<h2 id="12-sources">12. Sources</h2>
+<h3 id="120-a-note-on-what-could-and-could-not-be-read">12.0 A note on what could and could not be read</h3>
+<p>Not every cited page could be fetched as text. Five returned JavaScript shells with no extractable content, and are cited for <strong>existence and topic only</strong>, not for quoted content:</p>
+<div class="tablewrap"><table><thead><tr><th>Source</th><th>Fetch result</th><th>How it is used here</th></tr></thead><tbody><tr><td><code>tarides.com</code> Eio 1.0 post</td><td>empty (JS-rendered)</td><td>cited as the announcement; claims about it are paraphrase</td></tr><tr><td><code>tarides.com</code> Six Reasons post</td><td>empty (JS-rendered)</td><td>same</td></tr><tr><td><code>tarides.com</code> Dune post</td><td>empty (JS-rendered)</td><td>same</td></tr><tr><td><code>owasp.org</code> Top Ten</td><td>308 redirect only</td><td>category names verified via <code>cheatsheetseries.owasp.org</code> instead</td></tr><tr><td><code>melange.re</code></td><td>redirect to versioned path</td><td>cited as the project home</td></tr></tbody></table></div>
+<p>What <strong>was</strong> read directly and is quoted in this document: <code>ocaml.org/about</code>, the Eio README, the OCaml manual's parallelism chapter, <code>ocaml.org/docs/guidelines</code>, <code>ocaml.org/docs/managing-dependencies</code>, and <code>htmx.org/docs</code>. Anything attributed to a shell source is phrased as topic, not as quotation.</p>
+<p>All 218 unique URLs are in <code>/tmp/ocaml-research/phase*.json</code>. The load-bearing ones:</p>
+<p><strong>Language and rationale</strong></p>
+<ul><li><a href="https://ocaml.org/about">Why OCaml? — ocaml.org</a></li><li><a href="https://ocaml.org/docs/guidelines">OCaml Programming Guidelines</a></li><li><a href="https://tarides.com/blog/2022-11-22-six-surprising-reasons-the-ocaml-programming">Six Surprising Reasons OCaml is Good for Business — Tarides</a></li><li><a href="https://tarides.com/blog/2026-05-12-what-is-functional-programming-a-look-at-the">What is Functional Programming? An OCaml Perspective — Tarides</a></li><li><a href="https://discuss.ocaml.org/t/favorite-benefits-of-ocaml/12069">Favorite Benefits of OCaml — OCaml Discuss</a></li><li><a href="https://ocaml.org/success-stories/large-scale-trading-system">Large Scale Trading System — success story</a></li></ul>
+<p><strong>Eio and concurrency</strong></p>
+<ul><li><a href="https://github.com/ocaml-multicore/eio">Eio repository</a></li><li><a href="https://tarides.com/blog/2024-03-20-eio-1-0-release-introducing-a-new-effects-ba">Eio 1.0: An Effects-Based I/O Library for OCaml — Tarides</a></li><li><a href="https://tarides.com/blog/2023-09-27-tutorial-how-to-port-lwt-applications-to-eio">Tutorial: How to Port Lwt Applications to Eio — Tarides</a></li><li><a href="https://tarides.com/blog/2024-09-19-eio-from-a-users-perspective-an-interview-w">Eio From a User's Perspective — interview with Simon Grondin, Tarides</a></li><li><a href="https://discuss.ocaml.org/t/introduction-to-eio-video/11571">Introduction to Eio (video) — OCaml Discuss</a></li><li><a href="https://discuss.ocaml.org/t/on-concurrency-models/15899">On concurrency models — OCaml Discuss</a></li><li><a href="https://ocaml.org/manual/5.5/parallelism.html">Chapter 9: Parallel programming — OCaml manual</a></li><li><a href="https://ocaml.org/docs/multicore-transition">Multicore transition — OCaml docs</a></li><li><a href="https://github.com/ocaml-multicore/parallel-programming-in-multicore-ocaml">parallel-programming-in-multicore-ocaml</a></li><li><a href="https://github.com/ocaml-multicore/ocaml5-parallelism-tutorial">ocaml5-parallelism-tutorial</a></li><li><a href="https://tarides.com/blog/2024-01-17-what-are-data-races-and-do-they-threaten-you">What are Data Races? — Tarides</a></li></ul>
+<p><strong>Tooling and packages</strong></p>
+<ul><li><a href="https://ocaml.org/docs/managing-dependencies">Managing Dependencies With opam</a></li><li><a href="https://ocaml.org/tools/opam-repository">The Opam Repository</a></li><li><a href="https://ocaml.org/docs/publishing-packages-w-dune">Publishing a Package with Dune</a></li><li><a href="https://tarides.com/blog/2024-09-26-introducing-dune-the-essential-build-system-">Introducing Dune — Tarides</a></li><li><a href="https://ocaml.org/packages">Browse Community Packages</a></li><li><a href="https://github.com/ocaml-community/awesome-ocaml">awesome-ocaml</a></li><li><a href="https://tarides.com/blog/2025-05-15-ocaml-web-development-essential-tools-and-li">OCaml Web Development: Essential Tools and Libraries — Tarides</a></li></ul>
+<p><strong>Web and frontend</strong></p>
+<ul><li><a href="https://opam.ocaml.org/packages/dream/">Dream on opam</a></li><li><a href="https://github.com/camlworks/dream">Dream repository</a></li><li><a href="https://discuss.ocaml.org/t/dream-a-simple-yet-feature-complete-web-framework/79">Dream announcement — OCaml Discuss</a></li><li><a href="https://ocaml.org/cookbook/start-a-web-server-hello-world/dream-server">Start a web server with Dream — cookbook</a></li><li><a href="https://ocaml.org/p/cohttp-eio/6.0.0">cohttp-eio</a></li><li><a href="https://ocaml.org/tools/javascript-target">JavaScript target — OCaml docs</a></li><li><a href="https://melange.re/">Melange</a></li><li><a href="https://discuss.ocaml.org/t/whats-possible-with-melange/13806">What's possible with Melange — OCaml Discuss</a></li><li><a href="https://htmx.org/">htmx.org</a></li></ul>
+<p><strong>Security</strong></p>
+<ul><li><a href="https://owasp.org/">OWASP</a></li><li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a></li></ul>
+<p><strong>Foundational texts</strong></p>
+<ul><li><a href="https://dev.realworldocaml.org/prologue.html">Real World OCaml — Prologue</a></li><li><a href="https://dev.realworldocaml.org/platform.html">Real World OCaml — The OCaml Platform</a></li></ul>
+<hr/>
+<h2 id="appendix-what-this-codex-deliberately-does-not-cover">Appendix: what this codex deliberately does not cover</h2>
+<ul><li><strong>Lwt/Async patterns.</strong> Out of scope by instruction. <code>lwt_eio</code> is the bridge if you must.</li><li><strong>MirageOS/unikernels.</strong> Real and interesting, but a different deployment model.</li><li><strong>Formal verification</strong> (Coq, Frama-C, Iris). Mentioned in the corpus (<a href="https://iris-project.org/">iris-project.org</a> appeared) but out of scope here.</li><li><strong>Package-by-package API reference.</strong> Use <code>odoc</code>; a codex that tried to inline every signature would be stale within a release.</li></ul>
+</main>
+</div>
+<script>
+(function(){
+  var nav = document.getElementById('nav');
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  var headings = links.map(function(a){ return document.getElementById(a.dataset.target); })
+                      .filter(Boolean);
+
+  // ---- scroll-spy: mark the last heading scrolled past
+  var ticking = false;
+  function spy(){
+    var y = window.scrollY + 130;
+    var current = headings[0];
+    for (var i=0;i<headings.length;i++){
+      if (headings[i].offsetTop <= y) current = headings[i];
+    }
+    links.forEach(function(a){
+      a.classList.toggle('active', current && a.dataset.target === current.id);
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(spy); }
+  }, {passive:true});
+
+  // ---- progress bar
+  var bar = document.getElementById('bar');
+  window.addEventListener('scroll', function(){
+    var h = document.documentElement;
+    var pct = h.scrollTop / (h.scrollHeight - h.clientHeight || 1) * 100;
+    bar.style.width = pct + '%';
+  }, {passive:true});
+
+  // ---- filter
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){
+    var v = q.value.trim().toLowerCase();
+    links.forEach(function(a){
+      var hit = !v || a.textContent.toLowerCase().indexOf(v) !== -1;
+      a.classList.toggle('hidden', !hit);
+    });
+  });
+  q.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ q.value=''; q.dispatchEvent(new Event('input')); }
+  });
+
+  spy();
+})();
+</script>
+</body>
+</html>
